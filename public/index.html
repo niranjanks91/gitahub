@@ -112,7 +112,7 @@ nav{position:relative}
 .glare{position:absolute;inset:0;border-radius:22.5px;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),color-mix(in srgb,#fff 35%,transparent),transparent 45%);opacity:0;transition:opacity .4s;z-index:2}
 .floaty:hover .glare{opacity:.6}.night .floaty:hover .glare{opacity:.12}
 @keyframes levitate{50%{transform:translateY(-5px)}}
-.flipwrap{perspective:1800px;height:540px}.flipwrap.tall{height:clamp(340px,calc(100svh - 440px),640px)}
+.flipwrap{perspective:1800px;height:540px}.flipwrap.tall{height:clamp(330px,calc(100svh - 510px),600px)}
 .faces{position:relative;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 .faces.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -478,6 +478,8 @@ html.night .mode{background:rgba(255,236,200,.08);border-color:rgba(255,200,120,
 html.night .mode button{color:#e8dcc6}html.night .mode button[aria-pressed=true]{color:#1b1208}
 .mode button{font-size:15px;padding:8px 18px;min-height:40px}
 @media (min-width:821px){nav>.hmode,nav>.wallet,nav>.pbtn{margin-left:-12px!important}}
+@media (min-width:821px){nav>.hmode{order:1}.menu>.auth{order:2}nav>.wallet{order:2}nav>.pbtn,nav>.pmenu{order:3}}
+.navlinks a[aria-current=page]{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -622,7 +624,7 @@ function composer(title, big){
     <div class="face front${c.acking ? ' acking' : ''}" id="front"${c.flipped ? ' inert' : ''}><div class="frow">${S.c.fork ? `<span class="forkbar">${ICON.fork} Forking BG ${S.c.fork.ref} from ${esc(S.c.fork.name)}<button data-act="unfork" aria-label="Stop forking">×</button></span>` : ''}<label for="draft" class="row mute" style="font-size:13px;gap:8px"><span class="step">1</span><span class="mono">git commit -m</span><span class="hide-sm">&nbsp;your status</span></label></div>
       <div class="field"><div class="ackfront" id="ackfront" aria-live="polite">${c.acking ? esc(lineFor(curRef())) : ''}</div><textarea id="draft" placeholder="${S.night ? 'Go on, what’s on fire today?' : 'e.g. deadline got moved up. again.'}">${esc(c.draft)}</textarea></div><div class="findrow"><button class="findbtn" id="checkBtn" data-act="find" title="${cta} (Ctrl / ⌘ + Enter)"${c.draft.trim() ? '' : ' disabled'}>${SPARK}<span>${cta}</span></button></div>
       <div class="smqwrap"><button class="sarrow l" data-act="sl" aria-label="Previous suggestions">‹</button><div class="smq" aria-label="Example statuses, drag or use arrows" tabindex="0"><div class="strack">${samples().map((t,i) => chip(t,i,false)).join('')}${samples().map((t,i) => chip(t,i,true)).join('')}</div></div><button class="sarrow r" data-act="sr" aria-label="More suggestions">›</button></div></div>
-    <div class="face back" id="back"${c.flipped ? '' : ' inert'}>${c.flipped ? backHTML() : ''}</div></div></div></div></div></div></div>`;
+    <div class="face back" id="back"${c.flipped ? '' : ' inert'}>${c.flipped ? backHTML() : ''}</div></div></div></div></div></div></div><div class="modewrap">${modeSwitch()}</div>`;
 }
 function fitFlip(){} function watchFlip(){}
 function setFlip(on){
@@ -746,7 +748,7 @@ function hdrMode(){
 function wallet(){ return S.user ? `<a class="wallet" href="#" data-act="scroll" data-to="lotus" title="Your lotuses. Give 1, get 2 back.">${ICON.lotus}<b id="bal">${S.user.lotus}</b></a>` : ''; }
 function navHTML(){
   const burger = `<button class="burger" data-act="menu" aria-expanded="${menuOpen}" aria-controls="menu" aria-label="${menuOpen ? 'Close menu' : 'Open menu'}">${menuOpen ? CLOSE : BURGER}</button>`;
-  if (S.user) return `<a class="logo" href="#feed">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#feed" data-act="close" class="mobonly">Home</a><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a></div><div class="ctrls">${controls()}</div></div>${hdrMode()}${wallet()}<button class="av me pbtn" data-act="pmenu" aria-haspopup="menu" aria-expanded="${pmOpen}" aria-label="Your account menu">${avInner(30)}</button>${pmOpen ? pmenuHTML() : ''}${burger}`;
+  if (S.user) return `<a class="logo" href="#">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#" data-act="close"${route() === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="#feed" data-act="close"${route() === 'feed' ? ' aria-current="page"' : ''}>Feed</a><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a></div><div class="ctrls">${controls()}</div></div>${hdrMode()}${wallet()}<button class="av me pbtn" data-act="pmenu" aria-haspopup="menu" aria-expanded="${pmOpen}" aria-label="Your account menu">${avInner(30)}</button>${pmOpen ? pmenuHTML() : ''}${burger}`;
   return `<a class="logo" href="#">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a><a href="#" data-act="scroll" data-to="lotus" class="mobonly">The Lotus</a><a href="#" data-act="scroll" data-to="roles" class="mobonly">Who it’s for</a></div><div class="ctrls">${controls()}</div><div class="auth"><a href="#signin" class="signin-link">Sign in</a><a class="btn btn-line" style="min-height:40px;padding:6px 16px;font-size:14px" href="#signin">Sign up</a></div></div>${hdrMode()}${burger}`;
 }
 function landing(){
@@ -1111,7 +1113,7 @@ function render(){
   const r = route();
   nav.innerHTML = navHTML();
   view.innerHTML = r === 'profile' ? profileView() : r === 'loading' ? '<div class="wrap" style="padding:80px 0;text-align:center" class="mute">Loading your profile…</div>' : r === 'feed' ? feedView() : r === 'signin' ? signin() : r === 'arjuna' ? arjunaView() : r === 'commit' ? commitView() : r === 'commits' ? commitsView() : landing();
-  document.title = r === 'profile' ? 'GitaHub · ' + (S.user ? S.user.name : 'Profile') : r === 'commit' ? 'GitaHub · Commit' : r === 'commits' ? 'GitaHub · Commits' : r === 'arjuna' ? 'GitaHub · Ask, Arjuna' : r === 'feed' ? 'GitaHub · Home' : r === 'signin' ? 'GitaHub · Sign in' : 'GitaHub prototype';
+  document.title = r === 'profile' ? 'GitaHub · ' + (S.user ? S.user.name : 'Profile') : r === 'commit' ? 'GitaHub · Commit' : r === 'commits' ? 'GitaHub · Commits' : r === 'arjuna' ? 'GitaHub · Ask, Arjuna' : r === 'feed' ? 'GitaHub · Feed' : r === 'signin' ? 'GitaHub · Sign in' : 'GitaHub prototype';
   reveal(); watchFlip(); if (S.pokeGx) S.pokeGx();
 }
 function go(h){ if (location.hash.replace('#','') === h) render(); else location.hash = h; window.scrollTo(0,0); }
