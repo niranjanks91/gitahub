@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · GitaHub</title>
+<style>body{font:17px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:#2a2620;background:#fbf8f1;margin:0}main{max-width:680px;margin:0 auto;padding:48px 22px 80px}h1{font-weight:500;font-size:34px;margin:0 0 4px}h2{font-weight:600;font-size:19px;margin:32px 0 6px}p,li{color:#4a443a}a{color:#a87a10}.mute{color:#8a8274;font-size:14px}</style></head>
+<body><main>
+<p><a href="/">← GitaHub</a></p>
+<h1>Privacy</h1>
+<p class="mute">Last updated 13 December 2026</p>
+<p>GitaHub lets people post a short work status and get a matching Bhagavad Gita verse. This page explains what we store and how to remove it.</p>
+<h2>What we collect when you sign in</h2>
+<p>When you sign in with Google, GitHub or an email link, we receive your name, email address and profile photo. We use them only to show who wrote a post and to keep you signed in. We never post anywhere on your behalf and we don't read your contacts, files or messages.</p>
+<h2>What you create</h2>
+<p>Your posts, comments, answers, the role you pick and your lotus balance are stored so other people can see them. Anonymous posts disappear from the site after 30 minutes.</p>
+<h2>AI</h2>
+<p>The text of a status you submit is sent to an AI service to fix grammar and suggest verses. It is not used to identify you.</p>
+<h2>Where it lives</h2>
+<p>Data is stored with Supabase (database and sign-in) and the site is hosted on Vercel. We don't sell or share your data with anyone else, and we don't run ads.</p>
+<h2>Deleting your data</h2>
+<p>To delete your account and everything you posted, send a request below using the email address you signed in with. We delete it within 7 days.</p>
+<form id="del" style="display:flex;flex-direction:column;gap:10px;max-width:440px">
+<label>Email you signed in with<br><input id="em" type="email" required style="width:100%;padding:10px 12px;border:1px solid #d9cfb8;border-radius:10px;font:inherit"></label>
+<label>Anything we should know (optional)<br><textarea id="nt" maxlength="500" rows="3" style="width:100%;padding:10px 12px;border:1px solid #d9cfb8;border-radius:10px;font:inherit"></textarea></label>
+<button style="align-self:flex-start;padding:10px 18px;border-radius:999px;border:0;background:#2a2620;color:#fff;font:inherit;cursor:pointer">Request deletion</button>
+<p id="msg" role="status" class="mute"></p>
+</form>
+<h2>Contact</h2>
+<p>For any other privacy question, use the same form and write your question in the note.</p>
+<script>
+document.getElementById('del').addEventListener('submit', async e => {
+  e.preventDefault(); const m = document.getElementById('msg'), em = document.getElementById('em').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { m.textContent = 'Please enter a valid email.'; return; }
+  m.textContent = 'Sending…';
+  try {
+    const r = await fetch('https://womwthphwntiwcvzrrwu.supabase.co/rest/v1/deletion_requests', {method:'POST', headers:{apikey:'sb_publishable_3SJbyEYG5mSMELqoYfeRFg_OkYVDNK3','content-type':'application/json',prefer:'return=minimal'}, body: JSON.stringify({email: em, note: document.getElementById('nt').value.trim() || null})});
+    m.textContent = r.ok ? 'Request received. We will delete your data within 7 days.' : 'Something went wrong. Please try again later.';
+    if (r.ok) e.target.reset();
+  } catch (err) { m.textContent = 'Something went wrong. Please try again later.'; }
+});
+</script>
+</main></body></html>
