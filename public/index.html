@@ -749,7 +749,7 @@ function hdrMode(){
 function wallet(){ return S.user ? `<a class="wallet" href="#" data-act="scroll" data-to="lotus" title="Your lotuses. Give 1, get 2 back.">${ICON.lotus}<b id="bal">${S.user.lotus}</b></a>` : ''; }
 function navHTML(){
   const burger = `<button class="burger" data-act="menu" aria-expanded="${menuOpen}" aria-controls="menu" aria-label="${menuOpen ? 'Close menu' : 'Open menu'}">${menuOpen ? CLOSE : BURGER}</button>`;
-  if (S.user) return `<a class="logo" href="#">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#" data-act="close"${route() === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="#feed" data-act="close"${route() === 'feed' ? ' aria-current="page"' : ''}>Feed</a><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a></div><div class="ctrls">${controls()}</div></div>${hdrMode()}${wallet()}<button class="av me pbtn" data-act="pmenu" aria-haspopup="menu" aria-expanded="${pmOpen}" aria-label="Your account menu">${avInner(30)}</button>${pmOpen ? pmenuHTML() : ''}${burger}`;
+  if (S.user) return `<a class="logo" href="#feed">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#feed" data-act="close"${route() === 'feed' ? ' aria-current="page"' : ''}>Home</a><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a></div><div class="ctrls">${controls()}</div></div>${hdrMode()}${wallet()}<button class="av me pbtn" data-act="pmenu" aria-haspopup="menu" aria-expanded="${pmOpen}" aria-label="Your account menu">${avInner(30)}</button>${pmOpen ? pmenuHTML() : ''}${burger}`;
   return `<a class="logo" href="#">${LOGO(28)}<span class="wm">GitaHub</span></a><div class="menu${menuOpen ? ' open' : ''}" id="menu"><div class="navlinks"><a href="#commits" data-act="close">Commits</a><a href="#arjuna" data-act="close">Ask, Arjuna</a><a href="#" data-act="scroll" data-to="lotus" class="mobonly">The Lotus</a><a href="#" data-act="scroll" data-to="roles" class="mobonly">Who it’s for</a></div><div class="ctrls">${controls()}</div><div class="auth"><a href="#signin" class="signin-link">Sign in</a><a class="btn btn-line" style="min-height:40px;padding:6px 16px;font-size:14px" href="#signin">Sign up</a></div></div>${hdrMode()}${burger}`;
 }
 function landing(){
@@ -1101,7 +1101,7 @@ function musicStop(){
 }
 
 /* ---------- routing and render ---------- */
-function route(){ const h = location.hash.replace('#',''); if (h === 'arjuna') return 'arjuna'; if (h === 'profile') return S.user ? 'profile' : (DB.on && DB.me ? 'loading' : 'signin'); if (h === 'commits') return 'commits'; if (/^c-\d+$/.test(h)) { if (S.cid !== +h.slice(2)) { S.ctab = 'relevant'; S.replyTo = null; } S.cid = (DB.temp[+h.slice(2)] || +h.slice(2)); return S.feed.some(p => p.id === S.cid) ? 'commit' : 'commits'; } if (h === 'feed' && !S.user && !S.guest) return 'signin'; if (h === 'signin' && S.user) return 'feed'; return h === 'feed' || h === 'signin' ? h : 'home'; }
+function route(){ const h = location.hash.replace('#',''); if (h === 'arjuna') return 'arjuna'; if (h === 'profile') return S.user ? 'profile' : (DB.on && DB.me ? 'loading' : 'signin'); if (h === 'commits') return 'commits'; if (/^c-\d+$/.test(h)) { if (S.cid !== +h.slice(2)) { S.ctab = 'relevant'; S.replyTo = null; } S.cid = (DB.temp[+h.slice(2)] || +h.slice(2)); return S.feed.some(p => p.id === S.cid) ? 'commit' : 'commits'; } if (h === 'feed' && !S.user && !S.guest) return 'signin'; if (h === 'signin' && S.user) return 'feed'; return h === 'feed' || h === 'signin' ? h : (S.user ? 'feed' : 'home'); }
 let io;
 function reveal(){
   if (io) io.disconnect();
@@ -1114,7 +1114,7 @@ function render(){
   const r = route();
   nav.innerHTML = navHTML();
   view.innerHTML = r === 'profile' ? profileView() : r === 'loading' ? '<div class="wrap" style="padding:80px 0;text-align:center" class="mute">Loading your profile…</div>' : r === 'feed' ? feedView() : r === 'signin' ? signin() : r === 'arjuna' ? arjunaView() : r === 'commit' ? commitView() : r === 'commits' ? commitsView() : landing();
-  document.title = r === 'profile' ? 'GitaHub · ' + (S.user ? S.user.name : 'Profile') : r === 'commit' ? 'GitaHub · Commit' : r === 'commits' ? 'GitaHub · Commits' : r === 'arjuna' ? 'GitaHub · Ask, Arjuna' : r === 'feed' ? 'GitaHub · Feed' : r === 'signin' ? 'GitaHub · Sign in' : 'GitaHub prototype';
+  document.title = r === 'profile' ? 'GitaHub · ' + (S.user ? S.user.name : 'Profile') : r === 'commit' ? 'GitaHub · Commit' : r === 'commits' ? 'GitaHub · Commits' : r === 'arjuna' ? 'GitaHub · Ask, Arjuna' : r === 'feed' ? 'GitaHub · Home' : r === 'signin' ? 'GitaHub · Sign in' : 'GitaHub prototype';
   reveal(); watchFlip(); if (S.pokeGx) S.pokeGx();
 }
 function go(h){ if (location.hash.replace('#','') === h) render(); else location.hash = h; window.scrollTo(0,0); }
