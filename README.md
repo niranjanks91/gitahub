@@ -23,9 +23,12 @@ Live: **https://gitahub-lime.vercel.app**
 |---|---|
 | `public/index.html` | The whole app: one self-contained HTML file, vanilla JavaScript, no build step |
 | `public/privacy/` | Privacy page with a data-deletion request form |
+| `api/gita.json` | All 701 verses: transliteration and word meanings, from the gita/gita dataset |
 | `api/ai.js` | Vercel function that finds verses and writes roasts. Tries Groq (OpenAI's open `gpt-oss-120b`), then Gemini, then Vercel AI Gateway |
 | `supabase/migrations/` | Database schema: tables, row-level security, and triggers that keep the lotus economy server-side |
 | `supabase/seed.sql` | Starter posts and dilemmas |
+
+Verse references and meanings are grounded in the open [gita/gita](https://github.com/gita/gita) dataset (public domain): the AI picks verses, then rewrites each one from its actual Sanskrit and word meanings, stored in `api/gita.json`.
 
 If AI is unavailable, the app falls back to built-in keyword matching over a curated set of verses, so it never breaks.
 

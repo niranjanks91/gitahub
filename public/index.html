@@ -481,6 +481,14 @@ html.night .mode button{color:#e8dcc6}html.night .mode button[aria-pressed=true]
 @media (min-width:821px){nav>.hmode{order:1}.menu>.auth{order:2}nav>.wallet{order:2}nav>.pbtn,nav>.pmenu{order:3}}
 .navlinks a[aria-current=page]{color:var(--ink);font-weight:600}
 @media (min-width:1001px){.app>.side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding-bottom:8px}.app>.side::-webkit-scrollbar{display:none}}
+.vx{display:grid;gap:8px;max-width:560px;margin:16px auto 0;text-align:left;font-size:15px;line-height:1.45}
+.vx>div{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-radius:12px;background:rgba(232,180,60,.10);border:1px solid rgba(232,180,60,.22)}
+.vx b{flex:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;min-width:72px}
+.vsa{font-style:italic;color:var(--mute,#857c6b);font-size:15px;margin-top:10px;text-align:center}
+.stchip{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:999px;background:rgba(150,120,200,.10);color:#6b5a8e;border:1px solid rgba(150,120,200,.22);margin:-4px 0 10px}
+html.night .stchip{color:#c9b8ee;background:rgba(150,120,200,.14)}html.night .vx>div{background:rgba(232,180,60,.08)}
+@media (min-width:641px){#back .vcard2:has(.vx) .vq{font-size:clamp(18px,min(2.5vw,3.1svh),32px);line-height:1.3}}#back .vx{margin-top:10px;gap:6px;font-size:14px}#back .vx>div{padding:6px 12px}
+@media (max-width:640px){#back .vx{display:none}}
 </style>
 </head>
 <body>
@@ -509,7 +517,23 @@ const V = [
 {ref:'12.13',rv:'Be friendly to every being. Yes, even whoever booked a meeting at 5:55pm on Friday.',theme:'Kindness without conditions',feel:'Friction with people at work weighs heavier than the work itself.',roast:'Three stakeholders, three opinions, and you holding three grudges. Krishna’s favourites hold none.',sa:'adveṣṭā sarva-bhūtānāṁ maitraḥ karuṇa eva ca',en:'One who bears no ill will to any being, who is friendly and compassionate, is dear to me.',kw:['conflict','fight','argument','colleague','coworker','forgive','sorry','stakeholder','stakeholders','disagree','brief','client']},
 {ref:'6.5',rv:'You are your own best friend and worst enemy. Today you’re mostly the enemy. Switch sides.',theme:'Be your own lift',feel:'Showing up when you don’t feel like it is most of the game.',roast:'Waiting for motivation is like waiting for prod to fix itself. Verse 6.5 won’t do the push-ups for you.',sa:'uddhared ātmanātmānaṁ nātmānam avasādayet',en:'Lift yourself by your own self; don’t let yourself sink. You are your own friend, and your own enemy.',kw:['motivation','discipline','procrastinate','procrastinating','lazy','habit','streak','goal','consistency','unmotivated']}
 ];
+const CUR = {
+  '2.47': ['Ship the work. The appraisal isn’t yours to write.', 'Do the next task fully, then close the tab on the outcome.', 'anxious about results'],
+  '2.48': ['Same you on launch day and rollback day.', 'Write one line about today that isn’t about the result.', 'shaken by a result'],
+  '2.14': ['Bad sprints end. So do good ones.', 'Name one thing this week that won’t matter in a month.', 'going through a rough patch'],
+  '2.3':  ['Doubt is allowed. Staying stuck isn’t.', 'Do the smallest scary task on your list before lunch.', 'losing nerve'],
+  '6.17': ['Rest is part of the job description.', 'Block 30 minutes today with nothing on it. Defend it.', 'burnt out'],
+  '6.35': ['A wandering mind is normal. Practice brings it back.', 'Close every tab but one and set a 25-minute timer.', 'restless and scattered'],
+  '3.35': ['Your path, done badly, beats someone else’s done well.', 'Mute one feed that makes you compare today.', 'comparing yourself'],
+  '2.62': ['Replaying it is how annoyance becomes anger.', 'Take a walk before you reply to that message.', 'getting angry'],
+  '2.50': ['Getting good is the reward.', 'Spend 20 minutes improving one thing nobody asked for.', 'proud of the work'],
+  '3.21': ['People copy what you do, not what you say.', 'Do one thing today you’d want your team to copy.', 'leading others'],
+  '12.13': ['Be kind first, even when it isn’t returned.', 'Send one genuine thank-you before you log off.', 'friction with people'],
+  '6.5':  ['You are your own first teammate.', 'Write down one thing you’ll do for yourself tomorrow.', 'feeling low']
+};
+V.forEach(v => { const c = CUR[v.ref]; if (c) Object.assign(v, {short: c[0], tryit: c[1], state: c[2]}); });
 const byRef = r => V.find(v => v.ref === r);
+const extraFor = ref => { const l = ref && S.c.lines && S.c.lines[ref], v = byRef(ref) || {}; return {short: (l && l.short) || v.short || '', tryit: (l && l.tryit) || v.tryit || ''}; };
 const vText = (v, roast, p) => roast ? ((p && p.rv) || v.rv) : v.en;
 const vCredit = (v, roast) => roast ? 'A GitaHub roast · riffing on BG ' + v.ref : 'Bhagavad Gita ' + v.ref;
 const FIX = {i:'I',im:'I’m',ive:'I’ve',dont:'don’t',cant:'can’t',wont:'won’t',didnt:'didn’t',doesnt:'doesn’t',isnt:'isn’t',wasnt:'wasn’t',couldnt:'couldn’t',shouldnt:'shouldn’t',wouldnt:'wouldn’t',thats:'that’s',whats:'what’s',teh:'the',recieve:'receive',definately:'definitely',alot:'a lot',u:'you',ur:'your',pls:'please',plz:'please',tmrw:'tomorrow',tmr:'tomorrow',becuase:'because',seperate:'separate',untill:'until',wierd:'weird',mgr:'manager'};
@@ -605,7 +629,8 @@ const curRef = () => S.c.list.length ? S.c.list[S.c.idx].ref : null;
 function verseInner(){
   const v = byRef(curRef()); if (!v) return '';
   if (S.c.showAck) return `<button class="vackbig" data-act="skipack" aria-label="Show my verse">${esc(lineFor(v.ref))}<span class="mute" style="display:block;font-size:13px;margin-top:14px;font-style:normal">Finding your verse…</span></button>`;
-  return `<div class="vq">“${vText(v, S.night, S.c.lines && S.c.lines[v.ref])}”</div><div class="ref">${vCredit(v, S.night)}</div>`;
+  const x = extraFor(v.ref);
+  return `<div class="vq">“${vText(v, S.night, S.c.lines && S.c.lines[v.ref])}”</div><div class="ref">${vCredit(v, S.night)}</div>${!S.night && (x.short || x.tryit) ? `<div class="vx">${x.short ? `<div><b>In short</b>${esc(x.short)}</div>` : ''}${x.tryit ? `<div><b>Try today</b>${esc(x.tryit)}</div>` : ''}</div>` : ''}`;
 }
 function backHTML(){
   const c = S.c; if (!curRef()) return '';
@@ -651,7 +676,7 @@ Status: """${d.text}"""
 Mode: ${d.mode === 'roast' ? 'ROAST (playful roasting of the situation)' : 'CALM (warm, empathetic)'}
 
 Return ONLY a JSON object, no markdown, with this shape:
-{"polished": string, "changed": boolean, "verses": [ {"ref": "2.47", "sa": string, "en": string, "rv": string, "feel": string, "roast": string, "theme": string, "why": string} ]}
+{"polished": string, "changed": boolean, "state": string, "verses": [ {"ref": "2.47", "sa": string, "en": string, "short": string, "try": string, "rv": string, "feel": string, "roast": string, "theme": string, "why": string} ]}
 
 Rules:
 - "polished": the status with spelling, grammar, capitalisation and punctuation fixed. Keep the writer's voice, meaning and length; change as little as possible. If it starts with a commit prefix like "fix:" or "feat(ui):", keep the prefix lowercase and do not add a final full stop. "changed" is true if you changed anything.
@@ -661,7 +686,11 @@ Rules:
 - "rv": a witty modern-office roast that riffs on this verse (max 30 words). It does not have to be in the Gita: feel free to go beyond it with office life, Mahabharata characters, Krishna-and-Arjuna banter or pop culture. Funny first, faithful second.
 - "feel": one empathetic sentence to the writer about their situation, warm and specific, no preaching (max 22 words).
 - "roast": one playful roast of the situation (max 26 words). It can use ideas, characters or jokes that are not in the Gita at all.
+- "short": "In short", the verse's point as a modern one-liner tied to this status (max 14 words), like "Ship the work. The appraisal isn't yours to write."
+- "try": one tiny, concrete thing the writer could do today that applies the verse (max 14 words), like "Block 30 minutes with nothing on it. Defend it."
+- "state": the writer's state of mind in 2 to 4 lowercase words, like "anxious about results", "burnt out", "comparing yourself", "proud of the work", "getting angry".
 - "theme": 2 to 4 words. "why": max 8 words on why it fits.
+Voice: talk like a sharp, kind colleague, not a priest. Use everyday office references where natural (standups, appraisals, notice periods, Jira, Slack, deadlines, chai breaks, WFH). No "dear one", no sermons, no emojis.
 Safety: roast situations, never the person. No profanity; nothing about identity, looks, health, money or family. If the status describes real hardship (layoff, grief, illness, harassment), make "roast" and "rv" gentle teasing encouragement instead of mockery.`,
   roast: (d) => `You write one short, playful roast for GitaHub, a workplace social app where people post work moments and get Bhagavad Gita verses. Roast the situation, never the person. No profanity, nothing about identity, looks, health, money or family. If the post describes real hardship (layoff, grief, illness), keep it gentle, more teasing encouragement than mockery.
 Post: """${d.text}"""
@@ -688,10 +717,11 @@ async function aiCall(task, data, ms){
 function addVerses(list){
   const out = [];
   (list || []).forEach(a => {
-    if (!a || !/^\d{1,2}\.\d{1,3}$/.test(String(a.ref)) || !a.en) return;
+    if (!a || !/^\d{1,2}\.\d{1,3}$/.test(String(a.ref)) || (!a.en && !byRef(String(a.ref)))) return;
     let v = byRef(a.ref);
     if (!v) { v = {ref:String(a.ref), sa:a.sa || '', en:a.en, rv:a.rv || a.en, theme:a.theme || 'From the Gita', feel:a.feel || '', roast:a.roast || '', kw:[], ai:true}; V.push(v); }
-    S.c.lines = S.c.lines || {}; S.c.lines[v.ref] = {feel:a.feel, roast:a.roast, rv:a.rv};
+    if (v.ai && a.sa && !v.sa) v.sa = a.sa;
+    S.c.lines = S.c.lines || {}; S.c.lines[v.ref] = {feel:a.feel, roast:a.roast, rv:a.rv, short:a.short, tryit:a.try};
     if (!out.find(o => o.ref === v.ref)) out.push({ref:v.ref, why:a.why || ''});
   });
   return out;
@@ -707,9 +737,9 @@ async function findVerse(){
   try {
     const r = await aiCall('verse', {text: raw, mode: S.night ? 'roast' : 'calm'}, 22000);
     list = addVerses(r && r.verses);
-    if (list.length) { text = (r.polished || raw).trim(); count = r.changed && text !== raw ? 1 : 0; c.src = 'ai'; }
+    if (list.length) { text = (r.polished || raw).trim(); count = r.changed && text !== raw ? 1 : 0; c.src = 'ai'; c.state = r.state ? String(r.state).toLowerCase().slice(0, 40) : ''; }
   } catch (err) { list = null; }
-  if (!list || !list.length) { const f = polish(raw), m = match(raw); text = f.text; count = f.count; list = m.list; c.src = 'local'; }
+  if (!list || !list.length) { const f = polish(raw), m = match(raw); text = f.text; count = f.count; list = m.list; c.src = 'local'; c.state = ''; }
   if (c.fork) list = [{ref: c.fork.ref, why: 'forked'}, ...list.filter(x => x.ref !== c.fork.ref)].slice(0, 5);
   Object.assign(c, {original: count ? raw : null, draft: text, fixCount: count, list, idx: 0, finding: false});
   const d = document.getElementById('draft'); if (d) d.value = c.draft;
@@ -980,7 +1010,7 @@ function commitView(){
     <article class="fbpost${p.roast ? ' roast' : ''}">
       <header class="fbhead"><span class="av${p.mine && !p.anon ? ' me' : ''}" aria-hidden="true">${p.anon ? '?' : esc(who.charAt(0))}</span><div style="flex:1;min-width:0"><div class="fbname">${esc(who)}</div><div class="mute" style="font-size:13.5px">${esc(p.title)} · ${p.time} · <span class="mono">commit ${hash(p.text)}</span></div></div>${p.roast ? '<span class="lbl d">Roasted</span>' : '<span class="lbl g">Calm</span>'}</header>
       <p class="fbtext">${esc(plain(p.text))}</p>${p.quoteOf ? `<div style="margin:0 20px 16px">${quoteHTML(p)}</div>` : ''}
-      <div class="fbverse">${p.mine ? `<div class="vack" style="margin:0 auto 16px">${esc(roast ? v.roast : v.feel)}</div>` : ''}<div class="vq" style="margin:0 auto">“${vText(v, roast, p)}”</div><div class="ref" style="margin-top:12px">${vCredit(v, roast)}</div></div>
+      <div class="fbverse">${p.mine ? `<div class="vack" style="margin:0 auto 16px">${esc(roast ? v.roast : v.feel)}</div>` : ''}<div class="vq" style="margin:0 auto">“${vText(v, roast, p)}”</div>${!roast && v.sa ? `<div class="vsa">${esc(v.sa)}</div>` : ''}<div class="ref" style="margin-top:12px">${vCredit(v, roast)}</div>${!roast && (p.short || v.short) ? `<div class="vx" style="margin-top:18px">${(p.short || v.short) ? `<div><b>In short</b>${esc(p.short || v.short)}</div>` : ''}${(p.tryit || v.tryit) ? `<div><b>Try today</b>${esc(p.tryit || v.tryit)}</div>` : ''}</div>` : ''}${(p.state || v.state) ? `<div class="stchip" style="margin:14px auto 0">feeling ${esc(p.state || v.state)}</div>` : ''}</div>
       <div class="fbsum"><span class="row" style="gap:6px"><span class="lot">${ICON.lotus}</span><span id="sumrel">${p.lotus + (p.liked ? 1 : 0)}</span></span><span class="mute"><a href="#" data-act="scroll" data-to="comments" class="mute">${ncom} comments</a> · ${p.shares} shares</span></div>
       <div class="fbbar"><button data-act="lotus" data-label="Relate" data-nocount="1" data-id="${p.id}" aria-pressed="${p.liked}">${ICON.lotus}<span>${p.liked ? 'Related' : 'Relate'}</span></button><button data-act="focuscm">${ICON.chat}<span>Comment</span></button><button data-act="panel" data-k="share" data-id="${p.id}">${ICON.share}<span>Share</span></button><button data-act="panel" data-k="invite" data-id="${p.id}">${ICON.invite}<span>Invite</span></button>${p.mine ? '' : `<button data-act="panel" data-k="roast" data-id="${p.id}">${ICON.flame}<span>Roast</span></button>`}</div>
       <div class="pp" data-pp="${p.id}" style="padding:0 18px">${panelHTML(p)}</div>
@@ -999,8 +1029,8 @@ function seaCard(p){
 }
 function postHTML(p){
   const v = byRef(p.ref);
-  return `<article class="card post${p.roast ? ' roast' : ''}" data-open="${p.id}"><div class="who"><span class="av${p.mine && !p.anon ? ' me' : ''}" aria-hidden="true">${p.anon ? '?' : esc(p.name.charAt(0).toUpperCase())}</span><div style="flex:1"><div style="font-weight:400">${esc(p.name)}</div><div class="mute" style="font-size:13px">${p.anon ? `Posted ${p.time} · <span data-exp="${p.exp}">${left(p.exp)}</span>` : `${esc(p.title)} · ${p.time} · ${p.aud}`}</div></div><span class="tag">BG ${v.ref}</span></div><p style="margin:0 0 12px;font-size:17px">${esc(plain(p.text))}</p>${quoteHTML(p)}
-    <div class="pline">${esc((S.night || p.roast) ? v.roast : v.feel)}</div><blockquote class="verse"><div class="ref" style="margin-bottom:6px">${(S.night || p.roast) ? 'Roast · riffing on BG ' + v.ref : 'BG ' + v.ref + ' · ' + v.theme}</div><div style="font-size:15px;color:var(--ink2)">${vText(v, S.night || p.roast, p)}</div></blockquote>
+  return `<article class="card post${p.roast ? ' roast' : ''}" data-open="${p.id}"><div class="who"><span class="av${p.mine && !p.anon ? ' me' : ''}" aria-hidden="true">${p.anon ? '?' : esc(p.name.charAt(0).toUpperCase())}</span><div style="flex:1"><div style="font-weight:400">${esc(p.name)}</div><div class="mute" style="font-size:13px">${p.anon ? `Posted ${p.time} · <span data-exp="${p.exp}">${left(p.exp)}</span>` : `${esc(p.title)} · ${p.time} · ${p.aud}`}</div></div><span class="tag">BG ${v.ref}</span></div><p style="margin:0 0 12px;font-size:17px">${esc(plain(p.text))}</p>${quoteHTML(p)}${(p.state || v.state) ? `<div class="stchip">feeling ${esc(p.state || v.state)}</div>` : ''}
+    <div class="pline">${esc((S.night || p.roast) ? v.roast : (p.line && !p.roast ? p.line : v.feel))}</div><blockquote class="verse"><div class="ref" style="margin-bottom:6px">${(S.night || p.roast) ? 'Roast · riffing on BG ' + v.ref : 'BG ' + v.ref + ' · ' + v.theme}</div><div style="font-size:15px;color:var(--ink2)">${vText(v, S.night || p.roast, p)}</div></blockquote>
     <div style="margin-top:14px">${actsHTML(p)}</div></article>`;
 }
 
@@ -1161,7 +1191,7 @@ function publish(text, ref, aud, line, roast, rvArg){
   if (roast === undefined) roast = S.night;
   const rv = rvArg || (S.c.lines && S.c.lines[ref] && S.c.lines[ref].rv);
   const anon = aud === 'Anonymous';
-  S.feed.unshift({id:++uid, mine:true, anon, exp: anon ? Date.now() + 30 * 60000 : 0, name: anon ? 'Anonymous' : S.user.name, role: anon ? 'Anonymous' : S.user.role, title: anon ? 'Anonymous' : S.user.role, time:'just now', text, ref, line, roast, rv, lotus:0, replies:0, liked:false, aud: anon ? 'Anonymous' : aud, quoteOf: S.c.fork ? S.c.fork.id : undefined, qkind: S.c.fork ? 'fork' : undefined});
+  S.feed.unshift({id:++uid, mine:true, anon, exp: anon ? Date.now() + 30 * 60000 : 0, name: anon ? 'Anonymous' : S.user.name, role: anon ? 'Anonymous' : S.user.role, title: anon ? 'Anonymous' : S.user.role, time:'just now', text, ref, line, roast, rv, state: (S.c.state || (byRef(ref) || {}).state || ''), short: extraFor(ref).short, tryit: extraFor(ref).tryit, lotus:0, replies:0, liked:false, aud: anon ? 'Anonymous' : aud, quoteOf: S.c.fork ? S.c.fork.id : undefined, qkind: S.c.fork ? 'fork' : undefined});
   dbPost(S.feed[0]);
   S.c = {draft:'', original:null, fixCount:0, flipped:false, list:[], idx:0, audience:'Everyone'};
 }
@@ -1460,7 +1490,7 @@ function mapPost(r, liked){
   const v = byRef(r.ref), n = r.relates && r.relates[0] ? r.relates[0].count : 0;
   return {id:r.id, seed:r.seed, name:r.name, role:r.role, title:r.title, time:ago(r.created_at), text:r.text, ref:r.ref, roast:r.roast, rv:r.rv || undefined,
     line:r.line || (r.roast ? v.roast : v.feel), lotus:r.lotus_base + n - (liked ? 1 : 0), replies:r.replies_base, liked:liked, aud:r.anon ? 'Anonymous' : 'Everyone', anon:r.anon,
-    mine: !!(DB.me && r.user_id === DB.me) || DB.myAnon.includes(r.id), exp: r.expires_at ? +new Date(r.expires_at) : 0, quoteOf:r.quote_of || undefined, qkind:r.qkind || undefined, comments:[]};
+    state: r.state || '', short: (r.verse && r.verse.short) || '', tryit: (r.verse && r.verse.tryit) || '', mine: !!(DB.me && r.user_id === DB.me) || DB.myAnon.includes(r.id), exp: r.expires_at ? +new Date(r.expires_at) : 0, quoteOf:r.quote_of || undefined, qkind:r.qkind || undefined, comments:[]};
 }
 async function dbLoad(){
   const sb = DB.sb;
@@ -1527,7 +1557,7 @@ function dbSignOut(){ if (!DB.on) return; DB.sb.auth.signOut().finally(() => { D
 function dbPost(p){
   if (!DB.on || !p) return;
   p.temp = true;
-  DB.sb.from('posts').insert({anon: !!p.anon, text: p.text.slice(0, 500), ref: p.ref, verse: verseOf(p.ref), line: p.line ? String(p.line).slice(0, 400) : null, roast: !!p.roast, rv: p.rv ? String(p.rv).slice(0, 400) : null,
+  DB.sb.from('posts').insert({anon: !!p.anon, text: p.text.slice(0, 500), ref: p.ref, state: p.state ? String(p.state).slice(0, 40) : null, verse: Object.assign(verseOf(p.ref) || {}, {short: p.short || undefined, tryit: p.tryit || undefined}), line: p.line ? String(p.line).slice(0, 400) : null, roast: !!p.roast, rv: p.rv ? String(p.rv).slice(0, 400) : null,
     quote_of: realId(p.quoteOf) ? p.quoteOf : null, qkind: p.qkind || null}).select('id').single().then(({data, error}) => {
     p.temp = false;
     if (error) { console.warn(error); toast('Couldn’t save that post. Check your connection.'); return; }
