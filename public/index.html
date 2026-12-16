@@ -583,7 +583,7 @@ function match(text){
   const scored = V.map(v => ({ref:v.ref, hits:v.kw.filter(k => words.some(w => w === k || (w.length > 3 && k.length > 3 && (w.startsWith(k) || k.startsWith(w)))))}))
     .filter(s => s.hits.length).sort((a,b) => b.hits.length - a.hits.length).slice(0,5);
   const list = scored.map(s => ({ref:s.ref, why:'about “' + s.hits.slice(0,2).join('”, “') + '”'}));
-  ['2.47','6.17','2.14','6.35','3.35','2.48'].forEach(r => { if (list.length < 5 && !list.find(o => o.ref === r)) list.push({ref:r, why:'fits most workdays'}); });
+  if (!list.length) list.push({ref:'2.47', why:'fits most workdays'}); // no filler verses: only ones that actually match
   return {list, top: scored.length ? scored[0].ref : null};
 }
 
@@ -669,6 +669,7 @@ function turnVerse(){
   setTimeout(() => { swap(); card.classList.remove('turn-out'); void card.offsetWidth; card.classList.add('turn-in'); }, 280);
 }
 /* ---------- AI: finds verses, fixes grammar, writes acknowledgments and roasts ---------- */
+const GITA_MENU = `2.3 shake off self-doubt and freeze | 2.14 hard phases pass, endure them | 2.22 moving on, change is natural | 2.38 treat win and loss alike, then act | 2.40 no sincere effort is wasted | 2.47 do the work, let go of the result | 2.48 steady in success and failure | 2.50 skill and excellence in work | 2.56 unshaken by setbacks, free of fear and anger | 2.62 brooding turns into anger | 2.63 anger clouds judgement | 2.70 calm amid endless demands | 3.8 act, don't procrastinate | 3.19 work without clinging | 3.21 leaders set the example | 3.27 ego says "I did it all" | 3.30 work without the fever of ego | 3.35 your own path, stop comparing | 3.37 desire and anger are the real enemy | 4.39 commitment and practice bring mastery | 4.40 endless doubt destroys you | 5.10 stay untouched in a messy place, like a lotus leaf | 6.5 lift yourself, don't sink | 6.6 your mind is your friend or enemy | 6.17 balance in food, sleep and work | 6.26 bring the wandering mind back | 6.32 feel others' joy and pain as your own | 6.35 practice tames a restless mind | 6.40 good work never ends in ruin | 11.33 be the instrument, the team wins | 12.13 no ill will, be kind | 12.15 don't stir up others, don't get stirred | 12.18 same in praise and blame, friend and foe | 14.25 steady through honour and insult | 16.21 lust, anger and greed ruin you | 17.15 speak truthfully, kindly, without hurting | 18.26 work with enthusiasm, free of ego | 18.47 your own role done imperfectly beats copying another | 18.48 every job has flaws, like fire has smoke | 18.58 obstacles clear when you stay centred | 18.63 think it through, then decide yourself | 18.66 let go and don't fear`;
 const AIP = {
   verse: (d) => `You are GitaHub's verse finder. GitaHub is a social app where office workers (engineers, PMs, designers, founders, corporate staff) post a short work status and receive a matching Bhagavad Gita verse.
 
@@ -680,7 +681,9 @@ Return ONLY a JSON object, no markdown, with this shape:
 
 Rules:
 - "polished": the status with spelling, grammar, capitalisation and punctuation fixed. Keep the writer's voice, meaning and length; change as little as possible. If it starts with a commit prefix like "fix:" or "feat(ui):", keep the prefix lowercase and do not add a final full stop. "changed" is true if you changed anything.
-- "verses": exactly 4 different verses from the Bhagavad Gita that best fit this situation, best first. Use real, correctly numbered verses ("chapter.verse"). Prefer less obvious verses when they fit better than 2.47.
+- "verses": exactly 4 different verses that speak most directly to this exact situation, best first. A reader should see the connection instantly without explanation. Use real, correctly numbered verses ("chapter.verse").
+  Pick from this list whenever one fits; go outside it only if another verse clearly fits better:
+  ${GITA_MENU}
 - "sa": a short IAST transliteration of the verse's key line (max 12 words).
 - "en": a faithful plain-English rendering in your own words (max 30 words).
 - "rv": a witty modern-office roast that riffs on this verse (max 30 words). It does not have to be in the Gita: feel free to go beyond it with office life, Mahabharata characters, Krishna-and-Arjuna banter or pop culture. Funny first, faithful second.
@@ -1299,7 +1302,7 @@ document.addEventListener('click', e => {
   if (a === 'edit') { clearTimeout(ackT); c.showAck = false; c.acking = false; const fr0 = document.getElementById('front'); if (fr0) fr0.classList.remove('acking'); setFlip(false); return; }
   if (a === 'undo') { if (c.original !== null) { c.draft = c.original; c.fixCount = 0; const d = document.getElementById('draft'); if (d) d.value = c.draft; document.getElementById('back').innerHTML = backHTML(); } return; }
   if (a === 'skipack') { endAck(); return; }
-  if (a === 'another') { if (c.showAck) { endAck(); return; } c.idx = (c.idx + 1) % c.list.length; turnVerse(); return; }
+  if (a === 'another') { if (c.showAck) { endAck(); return; } if (c.list.length < 2) { toast('That’s the closest match. Add a bit more detail to your status for other verses.'); return; } c.idx = (c.idx + 1) % c.list.length; turnVerse(); return; }
   if (a === 'aud') { c.audience = el.dataset.a; const bk = document.getElementById('back'); if (bk) { const y = bk.querySelector('#vcard').innerHTML; bk.innerHTML = backHTML(); bk.querySelector('#vcard').innerHTML = y; } return; }
   if (a === 'post') {
     const ref = curRef(); if (!ref) return;
